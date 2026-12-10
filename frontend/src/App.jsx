@@ -7,7 +7,7 @@ import Signup from "./pages/Signup";
 import ProductDetails from "./pages/ProductDetails";
 
 import AddProduct from "./admin/AddProduct";
-import EditProducts from "./admin/editProduct";
+import EditProducts from "./admin/EditProduct";
 import ProductList from "./admin/ProductList";
 
 const router = createBrowserRouter([
