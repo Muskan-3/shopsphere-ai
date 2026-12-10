@@ -22,25 +22,32 @@ export const createProduct = async (req, res) => {
 // 2. GET ALL PRODUCTS + SEARCH + CATEGORY FILTER
 export const getProduct = async (req, res) => {
     try {
+        console.log("GET PRODUCT FUNCTION CALLED");
+        console.log("QUERY RECEIVED:", req.query);
+
         const { search, category } = req.query;
 
         let filter = {};
 
-        // Search products by title (case-insensitive)
         if (search && search.trim() !== "") {
-            filter.title = {
-                $regex: search.trim(),
+            filter.$or = [
+                { title: { $regex: search.trim(), $options: "i" } },
+                { category: { $regex: search.trim(), $options: "i" } }
+            ];
+        }
+
+        if (category && category.trim() !== "") {
+            filter.category = {
+                $regex: `^${category.trim()}$`,
                 $options: "i"
             };
         }
 
-        // Filter products by category
-        if (category && category.trim() !== "") {
-            filter.category = category.trim();
-        }
+        console.log("FILTER:", JSON.stringify(filter));
 
-        const products = await Product.find(filter)
-            .sort({ createdAt: -1 });
+        const products = await Product.find(filter);
+
+        console.log("PRODUCTS FOUND:", products.length);
 
         res.status(200).json({
             message: "Products fetched successfully",
@@ -49,14 +56,14 @@ export const getProduct = async (req, res) => {
         });
 
     } catch (error) {
+        console.log("ERROR:", error.message);
+
         res.status(500).json({
             message: "Server Error",
             error: error.message
         });
     }
 };
-
-
 // 3. GET SINGLE PRODUCT BY ID
 export const getSingleProduct = async (req, res) => {
     try {

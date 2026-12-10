@@ -1,6 +1,6 @@
 # ShopSphere AI
 
-ShopSphere AI is an e-commerce project in development. It includes account signup and login, plus admin screens for listing, adding, editing, and deleting products. The storefront home and product detail pages are placeholders.
+ShopSphere AI is an e-commerce project in development. It includes account signup and login, admin screens for managing products, and storefront pages for browsing products and viewing their details. A sample electronics catalog can be added to MongoDB with the backend seed command.
 
 ## Tech stack
 
@@ -17,17 +17,18 @@ Use Node.js 22.13 or later in the 22.x series, npm, and a running MongoDB instan
 Create `Backend/.env` with these settings. Use your MongoDB connection string and replace the example JWT secret.
 
 ```dotenv
-MONGO_URL=mongodb://127.0.0.1:27017/shopsphere
+MONGO_URI=mongodb://127.0.0.1:27017/shopsphere
 JWT_SECRET=replace-with-your-own-secret
 ```
 
 ```sh
 cd Backend
 npm ci
+npm run seed
 node server.js
 ```
 
-The API listens on `http://localhost:5001`. Opening that address checks that Express is running. The terminal reports whether MongoDB connected.
+The seed command adds two laptops, two mobiles, and two tablets with descriptions, prices, stock counts, and product images. It is safe to run more than once: existing products with the same titles are left unchanged. The API listens on `http://localhost:5001`. Opening that address checks that Express is running. The terminal reports whether MongoDB connected.
 
 ### 2. Start the frontend
 

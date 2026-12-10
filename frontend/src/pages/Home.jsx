@@ -10,30 +10,37 @@ const Home = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    // Fetch products with search and category filters
-    const loadProducts = async () => {
-        try {
-            setLoading(true);
-            setError("");
-
-            const res = await api.get("/products", {
-                params: {
-                    search: search,
-                    category: category
-                }
-            });
-
-            setProducts(res.data.products);
-        } catch (error) {
-            console.error("Error fetching products:", error);
-            setError("Failed to load products. Please try again.");
-        } finally {
-            setLoading(false);
-        }
-    };
-
+    // Fetch products whenever search or category changes
     useEffect(() => {
+        const loadProducts = async () => {
+            try {
+                setLoading(true);
+                setError("");
+
+                const res = await api.get("/products", {
+                    params: {
+                        search: search.trim(),
+                        category: category
+                    }
+                });
+
+                console.log("Search:", search);
+                console.log("Products received:", res.data.products);
+
+                setProducts(res.data.products || []);
+
+            } catch (err) {
+                console.error("Product fetching error:", err);
+                setProducts([]);
+                setError("Failed to load products. Please try again.");
+
+            } finally {
+                setLoading(false);
+            }
+        };
+
         loadProducts();
+
     }, [search, category]);
 
     return (
@@ -46,11 +53,17 @@ const Home = () => {
                 </Link>
 
                 <div className="flex gap-4">
-                    <Link to="/login" className="text-gray-700 hover:text-blue-600">
+                    <Link
+                        to="/login"
+                        className="text-gray-700 hover:text-blue-600"
+                    >
                         Login
                     </Link>
 
-                    <Link to="/signup" className="text-gray-700 hover:text-blue-600">
+                    <Link
+                        to="/signup"
+                        className="text-gray-700 hover:text-blue-600"
+                    >
                         Signup
                     </Link>
                 </div>
@@ -72,10 +85,10 @@ const Home = () => {
 
                 <input
                     type="text"
-                    placeholder="Search products..."
+                    placeholder="Search by product name or category..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="border border-gray-300 p-3 rounded-lg w-full"
+                    className="border border-gray-300 p-3 rounded-lg w-full outline-none focus:ring-2 focus:ring-blue-500"
                 />
 
                 <select
@@ -91,15 +104,32 @@ const Home = () => {
 
             </div>
 
+            {/* Product Count */}
+            {!loading && !error && (
+                <p className="text-gray-600 mb-4">
+                    {products.length} products found
+                </p>
+            )}
+
             {/* Product List */}
             {loading ? (
-                <p className="text-center text-lg">Loading products...</p>
+
+                <p className="text-center text-lg text-blue-600">
+                    Loading products...
+                </p>
+
             ) : error ? (
-                <p className="text-center text-red-500">{error}</p>
+
+                <p className="text-center text-red-500">
+                    {error}
+                </p>
+
             ) : products.length === 0 ? (
+
                 <p className="text-center text-gray-600">
                     No products found.
                 </p>
+
             ) : (
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
@@ -128,7 +158,7 @@ const Home = () => {
                                 </p>
 
                                 <p className="text-xl font-bold text-green-600">
-                                    ₹{product.price}
+                                    ₹{product.price?.toLocaleString("en-IN")}
                                 </p>
 
                             </Link>
@@ -145,6 +175,7 @@ const Home = () => {
                     ))}
 
                 </div>
+
             )}
 
         </div>
