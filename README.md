@@ -1,24 +1,24 @@
 # ShopSphere AI
 
-ShopSphere AI is an e-commerce project in development. It includes account signup and login, admin screens for managing products, and storefront pages for browsing products and viewing their details. A sample electronics catalog can be added to MongoDB with the backend seed command.
+ShopSphere AI is a full-stack e-commerce prototype for browsing and managing an electronics catalog.
 
-## Tech stack
+- Browse products, search by title or category, and view product details.
+- Create an account and sign in. The API uses bcrypt to hash passwords and returns a JWT on login.
+- Add, edit, or delete products from the admin screen.
 
-- **Frontend** — React, Vite, Tailwind CSS, React Router, and Axios
-- **Backend** — Node.js, Express, MongoDB, and Mongoose
-- **Authentication** — bcrypt for password hashing and JWTs for login
+The frontend uses React, Vite, and Tailwind CSS. The backend uses Express and stores users and products in MongoDB through Mongoose.
 
 ## Run locally
 
-Use Node.js 22.13 or later in the 22.x series, npm, and a running MongoDB instance. Run the following commands from the repository root in two terminals.
+Use Node.js 22.13+ in the 22.x series, npm, and a running MongoDB instance. Open two terminals from the repository root.
 
-### 1. Start the backend
+### Backend
 
-Create `Backend/.env` with these settings. Use your MongoDB connection string and replace the example JWT secret.
+Create `Backend/.env` with your MongoDB connection string and a JWT secret.
 
 ```dotenv
 MONGO_URI=mongodb://127.0.0.1:27017/shopsphere
-JWT_SECRET=replace-with-your-own-secret
+JWT_SECRET=replace-with-a-private-secret
 ```
 
 ```sh
@@ -28,9 +28,9 @@ npm run seed
 node server.js
 ```
 
-The seed command adds two laptops, two mobiles, and two tablets with descriptions, prices, stock counts, and product images. It is safe to run more than once: existing products with the same titles are left unchanged. The API listens on `http://localhost:5001`. Opening that address checks that Express is running. The terminal reports whether MongoDB connected.
+The optional seed command adds 12 sample laptops, phones, and tablets. Rerunning it skips existing products with matching titles. The API runs at `http://localhost:5001`.
 
-### 2. Start the frontend
+### Frontend
 
 ```sh
 cd frontend
@@ -38,21 +38,18 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints, usually `http://localhost:5173`. Visit `/signup` to create an account, `/login` to sign in, or `/admin/products` to open the product admin screens.
+Open the URL Vite prints, usually `http://localhost:5173`. The home page shows the catalog. Use `/signup` and `/login` for account access, or open `/admin/products` to manage products.
 
-Product management requires the product API, which is still in development. The admin screens and the current product API implementation allow access without signing in.
+## API
 
-On case-sensitive filesystems, the `editProduct` import in `frontend/src/App.jsx` must match the filename `EditProduct.jsx` for the frontend to build.
-
-## API routes
-
-The signup and login routes are available in the repository. The product routes below describe the in-development backend implementation.
-
-| Method | Path | Purpose |
+| Method | Route | What it does |
 | --- | --- | --- |
 | POST | `/api/auth/signup` | Create an account |
 | POST | `/api/auth/login` | Sign in and receive a JWT |
-| GET | `/api/products` | List products |
+| GET | `/api/products` | List products with optional `search` and `category` filters |
+| GET | `/api/products/:id` | Get one product |
 | POST | `/api/products/add` | Add a product |
 | PUT | `/api/products/update/:id` | Update a product |
 | DELETE | `/api/products/delete/:id` | Delete a product |
+
+The admin screens and product write routes currently allow access without signing in.
