@@ -70,21 +70,23 @@ const ProductDetails = () => {
     return (
         <div className="min-h-screen bg-gray-50 p-6">
 
-            {/* Back Button */}
-            <Link
-                to="/"
-                className="text-blue-600 hover:underline"
-            >
-                ← Back to Home
-            </Link>
+            <div className="max-w-6xl mx-auto">
+
+                {/* Back Button */}
+                <Link
+                    to="/"
+                    className="text-blue-600 hover:underline"
+                >
+                    ← Back to Home
+                </Link>
 
             {/* Product Details */}
-            <div className="max-w-5xl mx-auto bg-white rounded-lg shadow-md p-6 mt-6">
+            <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 mt-4">
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 
                     {/* Product Image */}
-                    <div className="flex items-center justify-center">
+                    <div className="flex items-center justify-center bg-gray-50 rounded-lg p-4">
                         <img
                             src={product.image}
                             alt={product.title}
@@ -95,19 +97,19 @@ const ProductDetails = () => {
                     {/* Product Information */}
                     <div>
 
-                        <h1 className="text-3xl font-bold mb-4">
+                        <p className="text-xs uppercase tracking-wide text-gray-400 mb-1">
+                            {product.category}
+                        </p>
+
+                        <h1 className="text-3xl font-bold text-gray-900 mb-3">
                             {product.title}
                         </h1>
 
-                        <p className="text-gray-500 mb-3">
-                            Category: {product.category}
-                        </p>
-
-                        <h2 className="text-2xl font-bold text-green-600 mb-4">
-                            ₹{product.price}
+                        <h2 className="text-2xl font-semibold text-gray-900 mb-4">
+                            ₹{product.price?.toLocaleString("en-IN")}
                         </h2>
 
-                        <h3 className="font-semibold text-lg mb-2">
+                        <h3 className="font-semibold mb-1">
                             Description
                         </h3>
 
@@ -115,16 +117,21 @@ const ProductDetails = () => {
                             {product.description || "No description available."}
                         </p>
 
-                        <p className="mb-6">
-                            <span className="font-semibold">
-                                Stock Available:
-                            </span>{" "}
-                            {product.stock}
-                        </p>
+                        {product.stock > 0 ? (
+                            <p className="text-green-600 font-medium">
+                                In stock ({product.stock} available)
+                            </p>
+                        ) : (
+                            <p className="text-red-500 font-medium">
+                                Out of stock
+                            </p>
+                        )}
 
                     </div>
 
                 </div>
+
+            </div>
 
             </div>
 

@@ -1,6 +1,6 @@
 import {useState} from "react";
 
-import {useNavigate} from "react-router";
+import {useNavigate, Link} from "react-router-dom";
 
 import api from "../api/axios";
 
@@ -23,9 +23,9 @@ export default function Login(){
         e.preventDefault();
         try{
             const res= await api.post("/auth/login", form);
-            console.log(res, "data");
-            // save token
+            // save token and user id (the cart and navbar read userId)
             localStorage.setItem("token", res.data.token);
+            localStorage.setItem("userId", res.data.user.id);
 
             setMsg("Login Successfully");
             // redirect to Home page after 1 sec
@@ -38,41 +38,51 @@ export default function Login(){
         }
     }
     return(
-        <div className="flex items-center justifu-center min-h-screen bg-gray-100 px-4">
-            <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-sm">
-                <h2 className="text-2xl font-bold mb-6 text-center">Login to Your Account</h2>
+        <div className="flex items-center justify-center min-h-[80vh] px-4">
+            <div className="bg-white border border-gray-200 p-8 rounded-lg shadow-sm w-full max-w-sm">
+                <h2 className="text-2xl font-bold mb-1 text-center">Welcome back</h2>
+                <p className="text-gray-500 text-center mb-6">Login to your account</p>
 
                 {msg && (
-                    <div className="mb-4 text-center text-sm text-red-600 font-medium">
+                    <div className={`mb-4 text-center text-sm font-medium ${
+                        msg === "Login Successfully" ? "text-green-600" : "text-red-600"
+                    }`}>
                         {msg}
                     </div>
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                 <input 
+                 <input
                  name='email'
                  type= "email"
                  placeholder="Enter email"
                  value = {form.email}
                  onChange = {handleChange}
-                 className="w-full px-3 py-2 border-gray-300 rounded-md focus:outline-none"
+                 className="w-full px-3 py-2 border border-gray-300 rounded-md outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                  required
                  />
-                 <input 
+                 <input
                  name='password'
                  type= "password"
                  placeholder="Enter password"
                  value = {form.password}
                  onChange = {handleChange}
-                 className="w-full px-3 py-2 border-gray-300 rounded-md focus:outline-none"
+                 className="w-full px-3 py-2 border border-gray-300 rounded-md outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                  required
                  />
-                 <button 
+                 <button
                  type ="submit"
-                 className="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600"
+                 className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700"
                  >Login</button>
-                 
+
                 </form>
+
+                <p className="text-sm text-gray-500 text-center mt-5">
+                    New here?{" "}
+                    <Link to="/signup" className="text-blue-600 hover:underline">
+                        Create an account
+                    </Link>
+                </p>
             </div>
         </div>
 
