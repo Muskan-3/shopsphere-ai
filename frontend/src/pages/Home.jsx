@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import ProductCard from "../component/ProductCard";
+import RecommendedProducts from "../component/RecommendedProducts";
+import { getToken } from "../utils/session";
 
 const CATEGORIES = [
     "Laptops",
@@ -151,6 +154,14 @@ const Home = () => {
 
             </div>
 
+            {/* Hidden, not removed, while searching, so it is not fetched again */}
+            {getToken() && (
+                <div className={search || category ? "hidden" : ""}>
+                    <RecommendedProducts />
+                    <h2 className="text-xl font-bold text-gray-900 mb-4">All products</h2>
+                </div>
+            )}
+
             {/* Product List */}
             {loading ? (
 
@@ -179,39 +190,7 @@ const Home = () => {
                         const adding = addingId === product._id;
 
                         return (
-                            <div
-                                key={product._id}
-                                className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col shadow-sm hover:shadow-md transition"
-                            >
-
-                                <Link to={`/product/${product._id}`} className="flex-1">
-
-                                    <img
-                                        src={product.image}
-                                        alt={product.title}
-                                        className="w-full h-44 object-contain mb-4"
-                                    />
-
-                                    <p className="text-xs uppercase tracking-wide text-gray-400">
-                                        {product.category}
-                                    </p>
-
-                                    <h2 className="font-semibold text-gray-900">
-                                        {product.title}
-                                    </h2>
-
-                                    <p className="text-lg font-semibold text-gray-900 mt-1">
-                                        ₹{product.price?.toLocaleString("en-IN")}
-                                    </p>
-
-                                    {outOfStock && (
-                                        <p className="text-sm text-red-500">
-                                            Out of stock
-                                        </p>
-                                    )}
-
-                                </Link>
-
+                            <ProductCard key={product._id} product={product}>
                                 <button
                                     onClick={() => handleAddToCart(product)}
                                     disabled={outOfStock || adding}
@@ -219,8 +198,7 @@ const Home = () => {
                                 >
                                     {adding ? "Adding..." : outOfStock ? "Out of stock" : "Add to Cart"}
                                 </button>
-
-                            </div>
+                            </ProductCard>
                         );
                     })}
 

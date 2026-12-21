@@ -10,6 +10,8 @@ import authRoutes from './routes/authRoutes.js';
 import productRoutes from './routes/productsRoutes.js';
 import cartRoutes from './routes/cart.js';
 import addressRoutes from './routes/address.js';
+import orderRoutes from './routes/orders.js';
+import recommendationRoutes from './routes/recommendations.js';
 
 const app = express();
 
@@ -37,6 +39,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/address', addressRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/recommendations', recommendationRoutes);
 
 // Vercel imports the app and handles requests itself.
 if (!process.env.VERCEL) {

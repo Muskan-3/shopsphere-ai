@@ -2,6 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "../api/axios";
+import SimilarProducts from "../component/SimilarProducts";
+import { addViewed } from "../utils/recentlyViewed";
 
 const ProductDetails = () => {
     const { id } = useParams();
@@ -19,6 +21,7 @@ const ProductDetails = () => {
             const res = await api.get(`/products/${id}`);
 
             setProduct(res.data.product);
+            addViewed(res.data.product._id);
 
         } catch (error) {
             console.error("Error fetching product:", error);
@@ -29,6 +32,8 @@ const ProductDetails = () => {
     };
 
     useEffect(() => {
+        // "Similar products" links stay on this page, so go back to the top
+        window.scrollTo(0, 0);
         loadProduct();
     }, [id]);
 
@@ -131,6 +136,10 @@ const ProductDetails = () => {
 
                 </div>
 
+            </div>
+
+            <div className="mt-8">
+                <SimilarProducts key={id} productId={id} />
             </div>
 
             </div>

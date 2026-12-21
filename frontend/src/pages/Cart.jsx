@@ -135,9 +135,10 @@ const updateQty = async (productId, quantity) => {
 
 
     // 3. CALCULATE TOTAL
+    // (products deleted from the shop come back as null)
     const total = cart.items.reduce(
         (sum, item) =>
-            sum + item.productId.price * item.quantity,
+            sum + (item.productId?.price ?? 0) * item.quantity,
         0
     );
 

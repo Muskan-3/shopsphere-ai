@@ -18,6 +18,7 @@ import EditProducts from "./admin/EditProduct";
 import ProductList from "./admin/ProductList";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
+import Orders from "./pages/Orders";
 // Layout
 function Layout() {
     return (
@@ -45,6 +46,7 @@ const router = createBrowserRouter([
                 children: [
                     { path: "/cart", element: <Cart /> },
                     { path: "/checkout", element: <Checkout /> },
+                    { path: "/orders", element: <Orders /> },
                 ]
             },
 

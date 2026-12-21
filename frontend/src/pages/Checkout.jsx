@@ -33,7 +33,8 @@ export default function Checkout() {
     const [loading, setLoading] = useState(Boolean(userId));
     const [saving, setSaving] = useState(false);
     const [msg, setMsg] = useState(null); // { type: "success" | "error", text }
-    // Snapshot of the order shown on the success screen
+    const [placing, setPlacing] = useState(false);
+    // The saved order, shown on the success screen
     const [placedOrder, setPlacedOrder] = useState(null);
 
     // Load the cart and the user's saved addresses
@@ -105,31 +106,31 @@ export default function Checkout() {
         }
     };
 
-    // Place Order (preparation only: the order API is not built yet)
-    const handlePlaceOrder = () => {
-        const address = addresses.find((a) => a._id === selectedId);
-
-        if (!address) {
+    // The server reads the cart and the prices itself, so only the address is sent
+    const handlePlaceOrder = async () => {
+        if (!selectedId) {
             setMsg({ type: "error", text: "Please select a delivery address" });
             return;
         }
 
-        // Everything the order API will need once it exists
-        const orderPayload = {
-            userId,
-            addressId: address._id,
-            items: items.map((i) => ({
-                productId: i.productId._id,
-                quantity: i.quantity
-            })),
-            total
-        };
+        try {
+            setPlacing(true);
+            setMsg(null);
 
-        // TODO: send orderPayload to the order API once it exists
-        console.log("Order ready to place:", orderPayload);
+            const res = await api.post("/orders", { addressId: selectedId });
 
-        setMsg(null);
-        setPlacedOrder({ address, items, total });
+            setPlacedOrder(res.data.order);
+
+            // The cart is empty now: refresh the Navbar count
+            window.dispatchEvent(new Event("cartUpdated"));
+        } catch (err) {
+            setMsg({
+                type: "error",
+                text: err.response?.data?.message || "Could not place your order. Please try again."
+            });
+        } finally {
+            setPlacing(false);
+        }
     };
 
     if (loading) {
@@ -137,7 +138,7 @@ export default function Checkout() {
     }
 
     if (placedOrder) {
-        const { address, items: orderItems, total: orderTotal } = placedOrder;
+        const { _id: orderId, address, items: orderItems, total: orderTotal } = placedOrder;
 
         return (
             <div className="max-w-xl mx-auto p-6 text-center">
@@ -150,19 +151,23 @@ export default function Checkout() {
                     Order placed successfully!
                 </h1>
 
-                <p className="text-gray-600 mb-6">
+                <p className="text-gray-600 mb-1">
                     Thank you for shopping with us.
+                </p>
+
+                <p className="text-gray-600 mb-6 break-all">
+                    Order ID: <span className="font-semibold">{orderId}</span>
                 </p>
 
                 <div className="bg-white border border-gray-200 shadow-sm rounded-lg p-4 text-left mb-6">
 
                     {orderItems.map((item) => (
-                        <div key={item._id} className="flex justify-between py-1">
+                        <div key={item.productId} className="flex justify-between py-1">
                             <span>
-                                {item.productId.title} × {item.quantity}
+                                {item.title} × {item.quantity}
                             </span>
                             <span>
-                                ₹{(item.productId.price * item.quantity).toLocaleString("en-IN")}
+                                ₹{(item.price * item.quantity).toLocaleString("en-IN")}
                             </span>
                         </div>
                     ))}
@@ -179,12 +184,21 @@ export default function Checkout() {
 
                 </div>
 
-                <Link
-                    to="/"
-                    className="inline-block bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700"
-                >
-                    Continue Shopping
-                </Link>
+                <div className="flex flex-wrap justify-center gap-3">
+                    <Link
+                        to="/orders"
+                        className="inline-block border border-gray-400 px-6 py-2 rounded-md hover:bg-gray-100"
+                    >
+                        My Orders
+                    </Link>
+
+                    <Link
+                        to="/"
+                        className="inline-block bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700"
+                    >
+                        Continue Shopping
+                    </Link>
+                </div>
 
             </div>
         );
@@ -350,10 +364,10 @@ export default function Checkout() {
                     <button
                         type="button"
                         onClick={handlePlaceOrder}
-                        disabled={!selectedId}
+                        disabled={!selectedId || placing}
                         className="w-full mt-4 bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
                     >
-                        Place Order
+                        {placing ? "Placing order..." : "Place Order"}
                     </button>
 
                     {!selectedId && (

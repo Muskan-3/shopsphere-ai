@@ -57,7 +57,7 @@ export default function Navbar() {
 
     return (
         <nav className="bg-white border-b border-gray-200 sticky top-0 z-40">
-            <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
 
                 {/* Logo */}
                 <Link to="/" className="text-xl font-bold text-gray-900">
@@ -70,6 +70,12 @@ export default function Navbar() {
                     {isAdmin() && (
                         <Link to="/admin/products" className="hover:text-blue-600">
                             Admin
+                        </Link>
+                    )}
+
+                    {userId && (
+                        <Link to="/orders" className="hover:text-blue-600">
+                            My Orders
                         </Link>
                     )}
 

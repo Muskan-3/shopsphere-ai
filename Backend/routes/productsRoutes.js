@@ -9,6 +9,7 @@ import {
     updateProduct,
     deleteProduct
 } from "../controllers/productController.js";
+import { getSimilarProducts } from "../controllers/recommendationController.js";
 
 const router = express.Router();
 
@@ -20,6 +21,9 @@ router.get("/", getProduct);
 
 // 3. READ - Get a single product by ID
 router.get("/:id", getSingleProduct);
+
+// Products similar to one product
+router.get("/:id/similar", getSimilarProducts);
 
 // 4. UPDATE - Update product by ID (admin only)
 router.put("/update/:id", auth, requireAdmin, updateProduct);
