@@ -22,9 +22,6 @@ export const createProduct = async (req, res) => {
 // 2. GET ALL PRODUCTS + SEARCH + CATEGORY FILTER
 export const getProduct = async (req, res) => {
     try {
-        console.log("GET PRODUCT FUNCTION CALLED");
-        console.log("QUERY RECEIVED:", req.query);
-
         const { search, category } = req.query;
 
         let filter = {};
@@ -43,11 +40,7 @@ export const getProduct = async (req, res) => {
             };
         }
 
-        console.log("FILTER:", JSON.stringify(filter));
-
         const products = await Product.find(filter);
-
-        console.log("PRODUCTS FOUND:", products.length);
 
         res.status(200).json({
             message: "Products fetched successfully",

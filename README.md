@@ -40,10 +40,20 @@ npm run dev
 
 Open the URL Vite prints, usually `http://localhost:5173`. The home page shows the catalog. Use `/signup` and `/login` for account access, or open `/admin/products` to manage products.
 
+## Deploy backend to Vercel
+
+1. Import the repository in Vercel and set **Root Directory** to `Backend`. `Backend/vercel.json` sends every request to `server.js`.
+2. Add these environment variables to the Vercel project, then redeploy. Changes to them only apply to new deployments.
+   - `MONGO_URI`: your MongoDB Atlas connection string, including the database name. The name must be exactly `MONGO_URI`, not `MONGO_URL`.
+   - `JWT_SECRET`: a long random string.
+3. In Atlas, open **Network Access** and allow `0.0.0.0/0`, because Vercel functions do not have fixed IP addresses. Use a strong database password, since this accepts connections from any address.
+4. Open `https://<your-backend>.vercel.app/api/health`. `{"ok":true,"db":1}` means the API is connected to MongoDB. Any other `db` value means it is not; check the function logs for the reason.
+
 ## API
 
 | Method | Route | What it does |
 | --- | --- | --- |
+| GET | `/api/health` | Report API status and the MongoDB connection state |
 | POST | `/api/auth/signup` | Create an account |
 | POST | `/api/auth/login` | Sign in and receive a JWT |
 | GET | `/api/products` | List products with optional `search` and `category` filters |

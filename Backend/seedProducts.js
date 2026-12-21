@@ -1,8 +1,7 @@
-import dotenv from "dotenv";
+import "./config/env.js";
 import mongoose from "mongoose";
+import connectDB from "./config/db.js";
 import Product from "./models/product.js";
-
-dotenv.config();
 
 const products = [
     {
@@ -116,11 +115,7 @@ const products = [
 ];
 
 try {
-    if (!process.env.MONGO_URI) {
-        throw new Error("MONGO_URI is required to seed products.");
-    }
-
-    await mongoose.connect(process.env.MONGO_URI);
+    await connectDB();
 
     const result = await Product.bulkWrite(
         products.map((product) => ({
@@ -136,7 +131,7 @@ try {
         `Product seed complete: ${result.upsertedCount} added, ${products.length - result.upsertedCount} already present.`
     );
 } catch (error) {
-    console.error("Product seeding failed:", error);
+    console.error("Product seeding failed:", error.message);
     process.exitCode = 1;
 } finally {
     await mongoose.disconnect();
