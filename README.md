@@ -19,15 +19,6 @@ AI-powered MERN e-commerce platform with personalized product recommendations us
 - "Similar products" on each product page.
 - "Recommended for you" on the home page after login.
 
-## Screenshots
-
-<!-- Replace each line with an image, for example: ![Home](docs/home.png) -->
-
-- Home page: _to be added_
-- Product page: _to be added_
-- Admin page: _to be added_
-- My Orders: _to be added_
-
 ## Tech stack
 
 | Part | Tools |
@@ -195,5 +186,5 @@ Cart and address routes always use the logged-in user. The user id in the URL is
 
 ## Author
 
-- Name: _your name_
-- Links: _GitHub, LinkedIn, portfolio_
+- Name: Muskan Shrivastava
+
