@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import { clearSession, isAdmin } from "../utils/session";
 
 export default function Navbar() {
     const navigate = useNavigate();
@@ -48,8 +49,7 @@ export default function Navbar() {
 
     // Logout function
     const logout = () => {
-        localStorage.removeItem("userId");
-        localStorage.removeItem("token");
+        clearSession();
 
         setCartCount(0);
         navigate("/login");
@@ -66,6 +66,12 @@ export default function Navbar() {
 
                 {/* Cart + Authentication */}
                 <div className="flex items-center gap-5 text-gray-700">
+
+                    {isAdmin() && (
+                        <Link to="/admin/products" className="hover:text-blue-600">
+                            Admin
+                        </Link>
+                    )}
 
                     <Link to="/cart" className="relative text-2xl" aria-label="Cart">
                         🛒

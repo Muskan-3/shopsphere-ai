@@ -1,6 +1,7 @@
 
 import express from "express";
 
+import { auth, requireAdmin } from "../middleware/auth.js";
 import {
     createProduct,
     getProduct,
@@ -11,8 +12,8 @@ import {
 
 const router = express.Router();
 
-// 1. CREATE - Add a new product
-router.post("/add", createProduct);
+// 1. CREATE - Add a new product (admin only)
+router.post("/add", auth, requireAdmin, createProduct);
 
 // 2. READ - Get all products
 router.get("/", getProduct);
@@ -20,10 +21,10 @@ router.get("/", getProduct);
 // 3. READ - Get a single product by ID
 router.get("/:id", getSingleProduct);
 
-// 4. UPDATE - Update product by ID
-router.put("/update/:id", updateProduct);
+// 4. UPDATE - Update product by ID (admin only)
+router.put("/update/:id", auth, requireAdmin, updateProduct);
 
-// 5. DELETE - Delete product by ID
-router.delete("/delete/:id", deleteProduct);
+// 5. DELETE - Delete product by ID (admin only)
+router.delete("/delete/:id", auth, requireAdmin, deleteProduct);
 
 export default router;

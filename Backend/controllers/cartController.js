@@ -5,11 +5,12 @@ import Product from "../models/product.js";
 // 1. ADD ITEM TO CART
 export const addToCart = async (req, res) => {
     try {
-        const { userId, productId } = req.body;
+        const userId = req.user.id;
+        const { productId } = req.body ?? {};
 
-        if (!userId || !productId) {
+        if (!productId) {
             return res.status(400).json({
-                message: "userId and productId are required"
+                message: "productId is required"
             });
         }
 
@@ -63,7 +64,8 @@ export const addToCart = async (req, res) => {
 // 2. REMOVE ITEM FROM CART
 export const removeItem = async (req, res) => {
     try {
-        const { userId, productId } = req.body;
+        const userId = req.user.id;
+        const { productId } = req.body ?? {};
 
         const cart = await Cart.findOne({ userId });
 
@@ -96,11 +98,12 @@ export const removeItem = async (req, res) => {
 // 3. UPDATE ITEM QUANTITY
 export const updateQuantity = async (req, res) => {
     try {
-        const { userId, productId, quantity } = req.body;
+        const userId = req.user.id;
+        const { productId, quantity } = req.body ?? {};
 
-        if (!userId || !productId || !Number.isInteger(quantity) || quantity < 1) {
+        if (!productId || !Number.isInteger(quantity) || quantity < 1) {
             return res.status(400).json({
-                message: "Valid userId, productId and quantity are required"
+                message: "Valid productId and quantity are required"
             });
         }
 
@@ -140,10 +143,10 @@ export const updateQuantity = async (req, res) => {
 };
 
 
-// 4. GET CART BY USER ID
+// 4. GET THE LOGGED-IN USER'S CART (any id in the URL is ignored)
 export const getCart = async (req, res) => {
     try {
-        const { userId } = req.params;
+        const userId = req.user.id;
 
         const cart = await Cart.findOne({ userId })
             .populate("items.productId");

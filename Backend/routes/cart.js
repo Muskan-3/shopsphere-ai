@@ -1,6 +1,7 @@
 
 import express from "express";
 
+import { auth } from "../middleware/auth.js";
 import {
     addToCart,
     removeItem,
@@ -9,6 +10,9 @@ import {
 } from "../controllers/cartController.js";
 
 const router = express.Router();
+
+// Every cart route works on the logged-in user's own data.
+router.use(auth);
 
 router.post("/add", addToCart);
 router.delete("/remove", removeItem);

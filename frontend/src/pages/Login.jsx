@@ -3,6 +3,7 @@ import {useState} from "react";
 import {useNavigate, Link} from "react-router-dom";
 
 import api from "../api/axios";
+import { saveSession } from "../utils/session";
 
 export default function Login(){
     const [form, setForm] = useState({
@@ -23,9 +24,8 @@ export default function Login(){
         e.preventDefault();
         try{
             const res= await api.post("/auth/login", form);
-            // save token and user id (the cart and navbar read userId)
-            localStorage.setItem("token", res.data.token);
-            localStorage.setItem("userId", res.data.user.id);
+            // save token, user id and role (the cart and navbar read them)
+            saveSession(res.data);
 
             setMsg("Login Successfully");
             // redirect to Home page after 1 sec

@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 
 import Navbar from "./component/navbar";
+import ProtectedRoute from "./component/ProtectedRoute";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -38,12 +39,24 @@ const router = createBrowserRouter([
             { path: "/signup", element: <Signup /> },
             { path: "/product/:id", element: <ProductDetails /> },
 
+            // Logged-in users only
+            {
+                element: <ProtectedRoute />,
+                children: [
+                    { path: "/cart", element: <Cart /> },
+                    { path: "/checkout", element: <Checkout /> },
+                ]
+            },
+
             // Admin Routes
-            { path: "/admin/products", element: <ProductList /> },
-            { path: "/admin/products/add", element: <AddProduct /> },
-            { path: "/admin/products/edit/:id", element: <EditProducts /> },
-            { path: "/cart", element: <Cart /> },
-            { path: "/checkout", element: <Checkout /> },
+            {
+                element: <ProtectedRoute adminOnly />,
+                children: [
+                    { path: "/admin/products", element: <ProductList /> },
+                    { path: "/admin/products/add", element: <AddProduct /> },
+                    { path: "/admin/products/edit/:id", element: <EditProducts /> },
+                ]
+            },
         ]
     }
 ]);

@@ -3,6 +3,7 @@ import './config/env.js';
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
+import corsOptions from './config/cors.js';
 import connectDB from './config/db.js';
 import requireDB from './middleware/requireDB.js';
 import authRoutes from './routes/authRoutes.js';
@@ -12,7 +13,7 @@ import addressRoutes from './routes/address.js';
 
 const app = express();
 
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 
 app.get('/', (req, res) => {

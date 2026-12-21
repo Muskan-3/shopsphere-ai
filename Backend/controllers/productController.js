@@ -1,10 +1,63 @@
 
 import Product from "../models/product.js";
 
+const TEXT_FIELDS = ["title", "description", "category", "image"];
+const NUMBER_FIELDS = ["price", "stock"];
+
+// Copies only the known product fields from the request body and checks them.
+// Returns { data } or { error }.
+const readProductFields = (body) => {
+    const data = {};
+
+    for (const field of [...TEXT_FIELDS, ...NUMBER_FIELDS]) {
+        if (body?.[field] !== undefined) {
+            data[field] = body[field];
+        }
+    }
+
+    for (const field of TEXT_FIELDS) {
+        if (field in data && typeof data[field] !== "string") {
+            return { error: `${field} must be text` };
+        }
+    }
+
+    if ("title" in data && data.title.trim() === "") {
+        return { error: "title is required" };
+    }
+
+    for (const field of NUMBER_FIELDS) {
+        if (field in data && !(Number.isFinite(data[field]) && data[field] >= 0)) {
+            return { error: `${field} must be a number that is 0 or more` };
+        }
+    }
+
+    return { data };
+};
+
+// Query values can also be arrays or objects, which are ignored
+const readFilter = (value) =>
+    typeof value === "string"
+        ? value.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        : "";
+
 // 1. CREATE PRODUCT
 export const createProduct = async (req, res) => {
     try {
-        const product = await Product.create(req.body);
+        const { data, error } = readProductFields(req.body);
+
+        if (error) {
+            return res.status(400).json({
+                message: error
+            });
+        }
+
+        if (data.title === undefined || data.price === undefined) {
+            return res.status(400).json({
+                message: "title and price are required"
+            });
+        }
+
+        const product = await Product.create(data);
 
         res.status(201).json({
             message: "Product created successfully",
@@ -22,20 +75,21 @@ export const createProduct = async (req, res) => {
 // 2. GET ALL PRODUCTS + SEARCH + CATEGORY FILTER
 export const getProduct = async (req, res) => {
     try {
-        const { search, category } = req.query;
+        const search = readFilter(req.query.search);
+        const category = readFilter(req.query.category);
 
         let filter = {};
 
-        if (search && search.trim() !== "") {
+        if (search) {
             filter.$or = [
-                { title: { $regex: search.trim(), $options: "i" } },
-                { category: { $regex: search.trim(), $options: "i" } }
+                { title: { $regex: search, $options: "i" } },
+                { category: { $regex: search, $options: "i" } }
             ];
         }
 
-        if (category && category.trim() !== "") {
+        if (category) {
             filter.category = {
-                $regex: `^${category.trim()}$`,
+                $regex: `^${category}$`,
                 $options: "i"
             };
         }
@@ -85,9 +139,23 @@ export const getSingleProduct = async (req, res) => {
 // 4. UPDATE PRODUCT
 export const updateProduct = async (req, res) => {
     try {
+        const { data, error } = readProductFields(req.body);
+
+        if (error) {
+            return res.status(400).json({
+                message: error
+            });
+        }
+
+        if (Object.keys(data).length === 0) {
+            return res.status(400).json({
+                message: "No product fields to update"
+            });
+        }
+
         const updated = await Product.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            data,
             {
                 new: true,
                 runValidators: true

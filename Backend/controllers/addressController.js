@@ -1,8 +1,6 @@
-import mongoose from "mongoose";
 import Address from "../models/address.js";
 
 const REQUIRED_FIELDS = [
-    "userId",
     "fullName",
     "phone",
     "addressLine",
@@ -15,7 +13,7 @@ const REQUIRED_FIELDS = [
 export const saveAddress = async (req, res) => {
     try {
         const missing = REQUIRED_FIELDS.filter(
-            (field) => !String(req.body[field] ?? "").trim()
+            (field) => !String(req.body?.[field] ?? "").trim()
         );
 
         if (missing.length > 0) {
@@ -25,7 +23,6 @@ export const saveAddress = async (req, res) => {
         }
 
         const {
-            userId,
             fullName,
             phone,
             addressLine,
@@ -34,14 +31,8 @@ export const saveAddress = async (req, res) => {
             pincode
         } = req.body;
 
-        if (!mongoose.isValidObjectId(userId)) {
-            return res.status(400).json({
-                message: "Invalid userId"
-            });
-        }
-
         const address = await Address.create({
-            userId,
+            userId: req.user.id,
             fullName,
             phone,
             addressLine,
@@ -64,19 +55,11 @@ export const saveAddress = async (req, res) => {
 };
 
 
-// 2. GET ALL ADDRESSES OF A USER
+// 2. GET ALL ADDRESSES OF THE LOGGED-IN USER (any id in the URL is ignored)
 export const getAddresses = async (req, res) => {
     try {
-        const { userId } = req.params;
-
-        if (!mongoose.isValidObjectId(userId)) {
-            return res.status(400).json({
-                message: "Invalid userId"
-            });
-        }
-
         // Newest address first
-        const addresses = await Address.find({ userId }).sort({ createdAt: -1 });
+        const addresses = await Address.find({ userId: req.user.id }).sort({ createdAt: -1 });
 
         res.status(200).json({
             message: "Addresses fetched successfully",

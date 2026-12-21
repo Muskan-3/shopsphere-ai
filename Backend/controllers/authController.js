@@ -3,17 +3,52 @@ import User from "../models/user.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_EMAIL_LENGTH = 254;
+const MIN_PASSWORD_LENGTH = 8;
+
+const normalizeEmail = (email) =>
+    typeof email === "string" ? email.trim().toLowerCase() : "";
+
+const isAdminEmail = (email) => {
+    const adminEmail = normalizeEmail(process.env.ADMIN_EMAIL);
+    return adminEmail !== "" && email === adminEmail;
+};
+
+// Returns an error message, or null when the email and password are acceptable
+const validateCredentials = (email, password) => {
+    if (email.length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.test(email)) {
+        return "Please provide a valid email address";
+    }
+
+    if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
+        return `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
+    }
+
+    return null;
+};
+
 // ================= SIGNUP USER =================
 
 export const signupUser = async (req, res) => {
     try {
         // Step 1: Get user details
-        const { name, email, password } = req.body;
+        const { password } = req.body ?? {};
+        const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+        const email = normalizeEmail(req.body?.email);
 
         // Step 2: Validate input
         if (!name || !email || !password) {
             return res.status(400).json({
                 message: "Please provide all fields"
+            });
+        }
+
+        const invalid = validateCredentials(email, password);
+
+        if (invalid) {
+            return res.status(400).json({
+                message: invalid
             });
         }
 
@@ -33,7 +68,8 @@ export const signupUser = async (req, res) => {
         await User.create({
             name,
             email,
-            password: hashPassword
+            password: hashPassword,
+            role: isAdminEmail(email) ? "admin" : "user"
         });
 
         // Step 6: Send response
@@ -42,6 +78,13 @@ export const signupUser = async (req, res) => {
         });
 
     } catch (error) {
+        // Two signups with the same email at the same time
+        if (error.code === 11000) {
+            return res.status(400).json({
+                message: "User already exists"
+            });
+        }
+
         console.error("Signup error:", error);
 
         return res.status(500).json({
@@ -56,12 +99,21 @@ export const signupUser = async (req, res) => {
 export const loginUser = async (req, res) => {
     try {
         // Step 1: Get email and password
-        const { email, password } = req.body;
+        const { password } = req.body ?? {};
+        const email = normalizeEmail(req.body?.email);
 
         // Step 2: Validate input
         if (!email || !password) {
             return res.status(400).json({
                 message: "Please provide email and password"
+            });
+        }
+
+        const invalid = validateCredentials(email, password);
+
+        if (invalid) {
+            return res.status(400).json({
+                message: invalid
             });
         }
 
@@ -86,21 +138,28 @@ export const loginUser = async (req, res) => {
             });
         }
 
-        // Step 5: Generate JWT token
+        // Step 5: Promote the configured admin if they signed up as a normal user
+        if (user.role !== "admin" && isAdminEmail(email)) {
+            user.role = "admin";
+            await user.save();
+        }
+
+        // Step 6: Generate JWT token
         const token = jwt.sign(
-            { id: user._id },
+            { id: user._id, role: user.role },
             process.env.JWT_SECRET,
             { expiresIn: "1d" }
         );
 
-        // Step 6: Send response
+        // Step 7: Send response
         return res.status(200).json({
             message: "Login successful",
             token,
             user: {
                 id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                role: user.role
             }
         });
 
