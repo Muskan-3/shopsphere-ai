@@ -9,33 +9,38 @@ export default function ProductList() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+    // Changing this loads the products again
+    const [reloadKey, setReloadKey] = useState(0);
+
     // Load all products
-    const loadProducts = async () => {
-        try {
-            const response = await api.get("/products");
+    useEffect(() => {
+        const loadProducts = async () => {
+            try {
+                const response = await api.get("/products");
 
-            console.log("API Response:", response.data);
+                const productData = Array.isArray(response.data)
+                    ? response.data
+                    : response.data.products;
 
-            const productData = Array.isArray(response.data)
-                ? response.data
-                : response.data.products;
+                setProducts(
+                    Array.isArray(productData) ? productData : []
+                );
 
-            setProducts(
-                Array.isArray(productData) ? productData : []
-            );
+            } catch (err) {
+                console.error("Load products error:", err);
 
-        } catch (err) {
-            console.error("Load products error:", err);
+                setError(
+                    err.response?.data?.message ||
+                    "Failed to load products"
+                );
 
-            setError(
-                err.response?.data?.message ||
-                "Failed to load products"
-            );
+            } finally {
+                setLoading(false);
+            }
+        };
 
-        } finally {
-            setLoading(false);
-        }
-    };
+        loadProducts();
+    }, [reloadKey]);
 
     // Delete product
     const deletedProduct = async (id) => {
@@ -51,7 +56,7 @@ export default function ProductList() {
 
             alert("Product deleted successfully!");
 
-            loadProducts();
+            setReloadKey((key) => key + 1);
 
         } catch (err) {
             console.error("Delete product error:", err);
@@ -62,10 +67,6 @@ export default function ProductList() {
             );
         }
     };
-
-    useEffect(() => {
-        loadProducts();
-    }, []);
 
     if (loading) {
         return (

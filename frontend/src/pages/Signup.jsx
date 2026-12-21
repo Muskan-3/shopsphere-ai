@@ -49,7 +49,6 @@ export default function Signup() {
         } catch (error) {
 
             console.error("Signup Error:", error);
-            console.error("Error Response:", error.response?.data);
 
             setIsError(true);
 

@@ -3,6 +3,21 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
 
+// Returns the cart, or null when it could not be loaded
+const fetchCart = async (userId) => {
+    if (!userId) return { items: [] };
+
+    try {
+        const res = await api.get(`/cart/${userId}`);
+        return res.data.cart;
+    } catch (error) {
+        console.error("Error loading cart:", error);
+
+        // A missing cart comes back as 404, which just means "empty"
+        return error.response?.status === 404 ? { items: [] } : null;
+    }
+};
+
 export default function Cart() {
     const userId = localStorage.getItem("userId");
 
@@ -10,31 +25,22 @@ export default function Cart() {
     const [loading, setLoading] = useState(true);
 
     // 1. LOAD CART DATA
-    const loadCart = async () => {
-        try {
-            if (!userId) {
-                setCart({ items: [] });
-                return;
-            }
-
-            const res = await api.get(`/cart/${userId}`);
-
-            setCart(res.data.cart);
-
-        } catch (error) {
-            console.error("Error loading cart:", error);
-
-            if (error.response?.status === 404) {
-                setCart({ items: [] });
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
-        loadCart();
-    }, []);
+        const load = async () => {
+            const loaded = await fetchCart(userId);
+
+            if (loaded) setCart(loaded);
+            setLoading(false);
+        };
+
+        load();
+    }, [userId]);
+
+    // After a change. If this fails, the cart on screen stays as it was.
+    const reloadCart = async () => {
+        const loaded = await fetchCart(userId);
+        if (loaded) setCart(loaded);
+    };
 
     // 2. UPDATE ITEM QUANTITY
     const updateQuantity = async (productId, quantity) => {
@@ -48,7 +54,7 @@ export default function Cart() {
             });
 
             // The update response has no product details, so reload the cart
-            await loadCart();
+            await reloadCart();
 
             // Update Navbar cart count
             window.dispatchEvent(new Event("cartUpdated"));
@@ -60,55 +66,26 @@ export default function Cart() {
     };
 
     // 3. REMOVE ITEM FROM CART
-const removeItem = async (productId) => {
-    try {
-        await api.delete("/cart/remove", {
-            data: {
-                userId,
-                productId
-            }
-        });
+    const removeItem = async (productId) => {
+        try {
+            await api.delete("/cart/remove", {
+                data: {
+                    userId,
+                    productId
+                }
+            });
 
-        // The remove response has no product details, so reload the cart
-        await loadCart();
+            // The remove response has no product details, so reload the cart
+            await reloadCart();
 
-        // Update Navbar cart count
-        window.dispatchEvent(new Event("cartUpdated"));
+            // Update Navbar cart count
+            window.dispatchEvent(new Event("cartUpdated"));
 
-    } catch (error) {
-        console.error("Error removing item:", error);
-        alert("Failed to remove item");
-    }
-};
-
-// UPDATE ITEM QUANTITY
-
-// Update item quantity
-const updateQty = async (productId, quantity) => {
-    try {
-        // If quantity becomes 0, remove the item
-        if (quantity === 0) {
-            await removeItem(productId);
-            return;
+        } catch (error) {
+            console.error("Error removing item:", error);
+            alert("Failed to remove item");
         }
-
-        // Update quantity in backend
-        await api.put("/cart/update", {
-            userId,
-            productId,
-            quantity
-        });
-
-        // Reload cart data
-        await loadCart();
-
-        // Update Navbar cart count
-        window.dispatchEvent(new Event("cartUpdated"));
-
-    } catch (error) {
-        console.error("Error updating quantity:", error);
-    }
-};
+    };
 
     // Loading
     if (loading) {
@@ -133,8 +110,7 @@ const updateQty = async (productId, quantity) => {
     }
 
 
-
-    // 3. CALCULATE TOTAL
+    // 4. CALCULATE TOTAL
     // (products deleted from the shop come back as null)
     const total = cart.items.reduce(
         (sum, item) =>

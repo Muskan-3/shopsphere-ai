@@ -103,7 +103,7 @@ export const getProduct = async (req, res) => {
         });
 
     } catch (error) {
-        console.log("ERROR:", error.message);
+        console.error("Get products error:", error.message);
 
         res.status(500).json({
             message: "Server Error",

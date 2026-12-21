@@ -4,13 +4,19 @@ A small FastAPI service that suggests products by comparing their text. It only 
 
 ## Run locally
 
-Use Python 3.12 or newer. Copy `.env.example` to `.env` and fill it in, then:
+Use Python 3.12 or newer. The commands are for Windows PowerShell:
 
-```sh
+```powershell
 cd recommender
 python -m venv .venv
-.venv\Scripts\activate        # macOS or Linux: source .venv/bin/activate
+.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
+cp .env.example .env
+```
+
+On Mac and Linux, activate with `source .venv/bin/activate`. Fill in `.env`, then start the service:
+
+```powershell
 uvicorn main:app --reload --port 8000
 ```
 

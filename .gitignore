@@ -1,34 +1,30 @@
-
 # Dependencies
 node_modules/
-**/node_modules/
 
 # Build files
 dist/
 dist-ssr/
-**/dist/
 
-# Environment variables
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Environment files (the examples are kept)
 .env
 .env.*
 !.env.example
 
+# Vercel
+.vercel/
+
 # Logs
 logs/
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
 
 # Editor files
 .vscode/
 .idea/
 .DS_Store
-
-# Environment files
-.env
-.env.*
-**/.env
-**/.env.*
-!.env.example

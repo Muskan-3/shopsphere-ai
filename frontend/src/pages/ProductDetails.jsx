@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "../api/axios";
 import SimilarProducts from "../component/SimilarProducts";
@@ -13,25 +13,25 @@ const ProductDetails = () => {
     const [error, setError] = useState("");
 
     // Fetch single product
-    const loadProduct = async () => {
-        try {
-            setLoading(true);
-            setError("");
-
-            const res = await api.get(`/products/${id}`);
-
-            setProduct(res.data.product);
-            addViewed(res.data.product._id);
-
-        } catch (error) {
-            console.error("Error fetching product:", error);
-            setError("Failed to load product details.");
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
+        const loadProduct = async () => {
+            try {
+                setLoading(true);
+                setError("");
+
+                const res = await api.get(`/products/${id}`);
+
+                setProduct(res.data.product);
+                addViewed(res.data.product._id);
+
+            } catch (error) {
+                console.error("Error fetching product:", error);
+                setError("Failed to load product details.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
         // "Similar products" links stay on this page, so go back to the top
         window.scrollTo(0, 0);
         loadProduct();

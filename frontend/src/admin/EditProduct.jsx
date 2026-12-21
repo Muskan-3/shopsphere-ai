@@ -30,48 +30,38 @@ export default function EditProducts() {
     ];
 
     // Load product
-
-const loadProduct = async () => {
-    try {
-        const res = await api.get("/products");
-
-        console.log("API Response:", res.data);
-
-        const productData = res.data.products;
-
-        console.log("Product Data:", productData);
-
-        const product = productData.find(
-            (p) => String(p._id) === String(id)
-        );
-
-        console.log("Selected Product:", product);
-
-        if (!product) {
-            setError("Product not found");
-            return;
-        }
-
-        setForm({
-            title: product.title || "",
-            description: product.description || "",
-            price: product.price ?? "",
-            category: product.category || "",
-            image: product.image || "",
-            stock: product.stock ?? "",
-        });
-
-    } catch (err) {
-        console.error("Load product error:", err);
-        setError("Failed to load product");
-
-    } finally {
-        setLoading(false);
-    }
-};
-
-
     useEffect(() => {
+        const loadProduct = async () => {
+            try {
+                const res = await api.get("/products");
+
+                const product = res.data.products.find(
+                    (p) => String(p._id) === String(id)
+                );
+
+                if (!product) {
+                    setError("Product not found");
+                    return;
+                }
+
+                setForm({
+                    title: product.title || "",
+                    description: product.description || "",
+                    price: product.price ?? "",
+                    category: product.category || "",
+                    image: product.image || "",
+                    stock: product.stock ?? "",
+                });
+
+            } catch (err) {
+                console.error("Load product error:", err);
+                setError("Failed to load product");
+
+            } finally {
+                setLoading(false);
+            }
+        };
+
         loadProduct();
     }, [id]);
 
