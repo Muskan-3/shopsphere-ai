@@ -2,7 +2,16 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
-const CATEGORIES = ["Laptops", "Mobiles", "Tablets"];
+const CATEGORIES = [
+    "Laptops",
+    "Mobiles",
+    "Tablets",
+    "Headphones",
+    "Smartwatches",
+    "Cameras",
+    "Monitors",
+    "Accessories",
+];
 
 const Home = () => {
     const navigate = useNavigate();
