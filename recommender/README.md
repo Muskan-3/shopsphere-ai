@@ -37,7 +37,7 @@ Results look like `{"products": [{"id", "title", "category", "score"}]}`, best m
 
 ## How it works
 
-`engine.py` joins each product's title, category and description and turns the text into a TF-IDF vector. Cosine similarity between vectors gives the score. The vectors stay in memory and are rebuilt when the number of products changes or after 5 minutes, so an edited description can take up to 5 minutes to count.
+`engine.py` joins each product's title, description and category (repeated 3 times, so that it weighs more) and turns the text into a TF-IDF vector. Cosine similarity between vectors gives the score, and products in the most common category of the input get 0.25 extra, up to a score of 1. The vectors stay in memory and are rebuilt when the number of products changes or after 5 minutes, so an edited description can take up to 5 minutes to count.
 
 ## Deploy to Vercel
 

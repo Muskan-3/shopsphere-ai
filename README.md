@@ -28,12 +28,13 @@ Only the Express API calls the recommender. If the recommender is missing, down,
 
 ## How recommendations work
 
-The recommender joins each product's title, category, and description into one text.
+The recommender joins each product's title, description, and category into one text. The category is repeated 3 times so that it counts more.
 
 - **TF-IDF** turns each text into a vector of word weights. A word counts more when it appears often in that product and rarely in the rest of the catalog, so "camera" says more than "with".
 - **Cosine similarity** compares the direction of two vectors. A score of 0 means no words in common, and 1 means the same words in the same proportions.
 - **Similar products** are the ones with the highest score against the product being viewed.
 - **Recommended for you** averages the vectors of the products a user has viewed, put in the cart, or ordered, and ranks everything else against that average.
+- **Category bonus** adds 0.25 to the score of products in the same category, or in the most common category of the user's products.
 
 Limits:
 

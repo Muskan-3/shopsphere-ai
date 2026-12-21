@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from pymongo.errors import ServerSelectionTimeoutError
 
 import main
+from engine import top_categories
 
 KEY = {"X-API-Key": "test-key"}
 
@@ -29,6 +30,17 @@ CATALOG = [
     make("Mobiles", "Apple iPhone 15", "A 6.1-inch iPhone with a 48 MP camera and USB-C."),
     make("Headphones", "Sony WH-1000XM5", "Wireless over-ear headphones with noise cancellation."),
     make("Headphones", "boAt Airdopes 141", "Wireless earbuds with a low-latency gaming mode."),
+]
+
+# Gaming accessories that share many words with the first two gaming laptops
+MIXED_CATALOG = [
+    *CATALOG,
+    make("Laptops", "Lenovo IdeaPad Slim 5", "A versatile 14-inch model for work and study with 16 GB of memory."),
+    make("Laptops", "Apple MacBook Air", "A thin and light notebook with a fanless design and long battery life."),
+    make("Laptops", "HP Pavilion 14", "An everyday computer with a backlit keyboard and fast storage."),
+    make("Accessories", "Gaming Laptop Cooling Pad", "A cooling pad for a 15.6-inch gaming laptop, tested with AMD Ryzen and RTX 4050 models."),
+    make("Accessories", "Gaming Laptop Backpack", "A tough backpack for a 15.6-inch gaming laptop and its charger."),
+    make("Monitors", "Gaming Monitor 27", "A gaming monitor for an AMD Ryzen or RTX gaming laptop."),
 ]
 
 
@@ -103,6 +115,47 @@ def test_recommend_excludes_inputs_and_ignores_unknown_ids(client):
     assert len(ids(response)) == 2
     assert not set(ids(response)) & set(inputs)
     assert response.json()["products"][0]["category"] == "Laptops"
+
+
+def test_two_laptops_recommend_five_laptops(client, store):
+    store["products"] = list(MIXED_CATALOG)
+    inputs = [str(CATALOG[0]["_id"]), str(CATALOG[1]["_id"])]
+    response = client.post("/recommend", json={"productIds": inputs}, headers=KEY)
+
+    products = response.json()["products"]
+    assert [p["category"] for p in products[:5]] == ["Laptops"] * 5
+    assert not set(ids(response)) & set(inputs)
+    assert all(set(p) == {"id", "title", "category", "score"} for p in products)
+    assert all(0 < p["score"] <= 1 for p in products)
+
+
+def test_two_macbooks_recommend_laptops_before_an_ipad(client, store):
+    """The iPad shares the brand, the chip and several other words with them."""
+    macbooks = [
+        make("Laptops", "Apple MacBook Air 13-inch M4", "A lightweight 13-inch MacBook Air with the Apple M4 chip, 16 GB of unified memory, and 256 GB of SSD storage for everyday work and creative tasks."),
+        make("Laptops", "Apple MacBook Pro 14-inch M4", "A 14-inch MacBook Pro with the Apple M4 chip, 16 GB of unified memory, and 512 GB of SSD storage for demanding creative and professional workflows."),
+    ]
+    ipad = make("Tablets", "Apple iPad Pro 11-inch M4", "An 11-inch iPad Pro with the Apple M4 chip, an Ultra Retina XDR display, and 256 GB of storage for professional creative work.")
+    store["products"] = [*macbooks, ipad, *MIXED_CATALOG]
+    body = {"productIds": [str(p["_id"]) for p in macbooks]}
+    products = client.post("/recommend", json=body, headers=KEY).json()["products"]
+
+    assert [p["category"] for p in products[:5]] == ["Laptops"] * 5
+
+
+def test_similar_prefers_the_same_category(client, store):
+    store["products"] = list(MIXED_CATALOG)
+    response = client.get(f"/similar/{LAPTOP['_id']}?limit=5", headers=KEY)
+
+    assert [p["category"] for p in response.json()["products"]] == ["Laptops"] * 5
+
+
+def test_most_common_category_of_the_inputs_gets_the_bonus():
+    laptops, phones = CATALOG[:2], CATALOG[4:6]
+
+    assert top_categories([*laptops, phones[0]]) == {"Laptops"}
+    assert top_categories([laptops[0], phones[0]]) == {"Laptops", "Mobiles"}
+    assert top_categories([{"title": "No category"}]) == set()
 
 
 def test_recommend_without_known_products_is_empty(client):

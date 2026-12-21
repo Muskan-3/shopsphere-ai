@@ -1,13 +1,29 @@
 """Content-based recommendations: TF-IDF vectors compared by cosine similarity."""
 
+from collections import Counter
+
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import linear_kernel
 
 
+# How many times the category is repeated in the text, so that it weighs more
+CATEGORY_WEIGHT = 3
+
+# Added to the similarity (0 to 1) of products in the same category as the input
+CATEGORY_BONUS = 0.25
+
+
 def product_text(product: dict) -> str:
-    fields = ("title", "category", "description")
+    fields = ["title", "description"] + ["category"] * CATEGORY_WEIGHT
     return " ".join(str(product.get(field) or "") for field in fields)
+
+
+def top_categories(products: list[dict]) -> set[str]:
+    """The most common category, or all of them when several are tied."""
+    counts = Counter(p["category"] for p in products if p.get("category"))
+    most = max(counts.values(), default=0)
+    return {category for category, count in counts.items() if count == most}
 
 
 class Engine:
@@ -37,6 +53,7 @@ class Engine:
     def recommend(self, product_ids: list[str], limit: int) -> list[dict]:
         """Rank other products against the average vector of the given ones.
 
+        Products in the most common category of the given ones get a small bonus.
         Unknown ids are ignored. Products that share no words are left out.
         """
         rows = sorted({self.index[i] for i in product_ids if i in self.index})
@@ -51,6 +68,12 @@ class Engine:
             return []
 
         scores = linear_kernel(profile / length, self.matrix).ravel()
+
+        favourites = top_categories([self.products[row] for row in rows])
+        scores += [
+            CATEGORY_BONUS if p.get("category") in favourites else 0
+            for p in self.products
+        ]
         scores[rows] = 0
 
         best = np.argsort(-scores, kind="stable")[:limit]
@@ -62,5 +85,6 @@ class Engine:
             "id": str(product["_id"]),
             "title": product.get("title"),
             "category": product.get("category"),
-            "score": round(float(score), 4),
+            # The bonus can push a near-identical product above 1
+            "score": round(min(float(score), 1.0), 4),
         }
